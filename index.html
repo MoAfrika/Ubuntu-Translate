@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UbuntuTranslate Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+        
+        :root {
+            --bg: #09090b;
+            --panel: #18181b;
+            --primary: #dc2626;
+            --primary-hover: #b91c1c;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg);
+            color: #f4f4f5;
+        }
+
+        .glass-panel {
+            background: rgba(24, 24, 27, 0.8);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #3f3f46;
+            border-radius: 10px;
+        }
+
+        .tab-active {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 10px 15px -3px rgba(220, 38, 38, 0.3);
+        }
+
+        .loader {
+            border: 2px solid #27272a;
+            border-top: 2px solid #f4f4f5;
+            border-radius: 50%;
+            width: 16px;
+            height: 16px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .hidden-view { display: none !important; }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+    <div class="max-w-7xl mx-auto">
+        <!-- Header -->
+        <header class="flex flex-col md:flex-row items-start md:items-end justify-between gap-6 mb-12">
+            <div class="space-y-2">
+                <div class="flex items-center gap-3">
+                    <div class="bg-red-600 p-2 rounded-xl shadow-lg shadow-red-900/20">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-white"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>
+                    </div>
+                    <span class="text-red-500 font-bold uppercase tracking-[0.3em] text-[10px] bg-red-950/50 px-2 py-0.5 rounded border border-red-900/30">
+                        AI JUSTICE LAYER
+                    </span>
+                </div>
+                <h1 class="text-4xl md:text-6xl font-black tracking-tighter italic leading-none">
+                    UBUNTU<span class="text-red-600">TRANSLATE</span>
+                </h1>
+                <p class="text-zinc-500 max-w-xl text-sm md:text-base font-medium">
+                    Automated South African language layer for witness statements, municipal complaints, and legal notices.
+                </p>
+            </div>
+
+            <!-- Main Nav -->
+            <nav class="flex bg-zinc-900 p-1.5 rounded-2xl border border-zinc-800 shadow-2xl overflow-x-auto max-w-full">
+                <button onclick="switchView('translator')" id="nav-translator" class="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold transition-all tab-active whitespace-nowrap">
+                    Translator
+                </button>
+                <button onclick="switchView('history')" id="nav-history" class="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold text-zinc-500 hover:text-zinc-300 transition-all whitespace-nowrap">
+                    My Vault
+                </button>
+                <button onclick="switchView('board')" id="nav-board" class="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold text-zinc-500 hover:text-zinc-300 transition-all whitespace-nowrap">
+                    Public Board
+                </button>
+            </nav>
+        </header>
+
+        <!-- View: Translator -->
+        <main id="view-translator" class="grid grid-cols-1 lg:grid-cols-2 gap-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+            <!-- Left Panel: Input -->
+            <div class="space-y-6">
+                <div class="glass-panel rounded-3xl p-6 shadow-xl">
+                    <!-- Doc Type Selection -->
+                    <div class="flex gap-2 mb-6 overflow-x-auto pb-2 scrollbar-hide" id="docTypeTabs">
+                        <button onclick="setDocType('witness')" class="bg-red-600 text-white px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap">Witness Statement</button>
+                        <button onclick="setDocType('govt')" class="bg-zinc-800 text-zinc-400 px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap hover:bg-zinc-700">Gov Form</button>
+                        <button onclick="setDocType('complaint')" class="bg-zinc-800 text-zinc-400 px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap hover:bg-zinc-700">Service Complaint</button>
+                        <button onclick="setDocType('notice')" class="bg-zinc-800 text-zinc-400 px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap hover:bg-zinc-700">Municipal Notice</button>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] items-end gap-4 mb-4">
+                        <div class="space-y-1.5">
+                            <label class="text-xs font-bold text-zinc-500 uppercase tracking-widest ml-1">Source</label>
+                            <select id="sourceLang" class="w-full bg-zinc-950 border border-zinc-800 text-zinc-200 rounded-xl px-4 py-2.5 outline-none focus:ring-2 focus:ring-red-500/20"></select>
+                        </div>
+                        <button onclick="swapLangs()" class="p-3 bg-zinc-800 rounded-xl text-zinc-400 hover:text-white transition-colors mb-0.5">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 16 3-3-3-3"/><path d="m17 8-3 3 3 3"/><path d="M3 12h7"/><path d="M14 12h7"/></svg>
+                        </button>
+                        <div class="space-y-1.5">
+                            <label class="text-xs font-bold text-zinc-500 uppercase tracking-widest ml-1">Target</label>
+                            <select id="targetLang" class="w-full bg-zinc-950 border border-zinc-800 text-zinc-200 rounded-xl px-4 py-2.5 outline-none focus:ring-2 focus:ring-red-500/20"></select>
+                        </div>
+                    </div>
+
+                    <textarea id="inputText" placeholder="Paste document text here..." class="w-full h-48 bg-zinc-950 border border-zinc-800 text-zinc-100 rounded-2xl p-4 resize-none outline-none focus:ring-2 focus:ring-red-500/20 placeholder:text-zinc-700 leading-relaxed"></textarea>
+
+                    <div class="flex justify-between mt-4">
+                        <button onclick="loadSample()" class="text-zinc-400 hover:text-white text-sm font-medium flex items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg> Load Sample
+                        </button>
+                        <button id="processBtn" onclick="processTranslation()" class="bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 px-8 rounded-xl shadow-lg shadow-red-900/20 flex items-center gap-2 transition-all active:scale-95">
+                            Process AI
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-gradient-to-br from-red-900/10 to-transparent border border-red-900/20 rounded-3xl p-6">
+                    <h4 class="flex items-center gap-2 text-red-200 font-bold mb-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/></svg> Ethical AI Assurance
+                    </h4>
+                    <p class="text-sm text-zinc-400 leading-relaxed">
+                        Optimized for South African linguistic nuances. Always verify critical legal output with a certified official.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Right Panel: Output -->
+            <div id="outputContainer" class="space-y-6 hidden-view">
+                <div class="glass-panel rounded-3xl p-6 shadow-xl relative overflow-hidden">
+                    <div class="flex justify-between items-center mb-4">
+                        <span id="outputTargetLang" class="text-xs font-bold text-red-500 uppercase tracking-widest bg-red-500/10 px-3 py-1 rounded-full border border-red-500/20">Translation</span>
+                        <div class="flex gap-2">
+                            <button onclick="saveToVault()" class="p-2 bg-zinc-800 rounded-xl text-zinc-400 hover:text-white border border-zinc-700"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg></button>
+                            <button id="shareBtn" onclick="shareToBoard()" class="p-2 bg-zinc-800 rounded-xl text-zinc-400 hover:text-white border border-zinc-700 hidden-view"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg></button>
+                        </div>
+                    </div>
+                    <div id="translatedText" class="text-xl text-zinc-100 leading-relaxed font-serif italic"></div>
+                </div>
+
+                <div class="glass-panel rounded-3xl p-6 shadow-xl">
+                    <div class="text-xs font-bold text-zinc-500 uppercase tracking-widest mb-4">AI Insight Layer</div>
+                    <div class="space-y-4">
+                        <div class="p-4 bg-zinc-950 rounded-2xl border border-zinc-800">
+                            <div class="text-[10px] text-zinc-500 mb-1 font-bold uppercase">Executive Summary (EN)</div>
+                            <p id="summaryText" class="text-zinc-300 text-sm leading-relaxed"></p>
+                        </div>
+                        <div id="flagList" class="flex flex-wrap gap-2"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Empty State -->
+            <div id="emptyOutput" class="h-full min-h-[400px] border-2 border-dashed border-zinc-800 rounded-3xl flex flex-col items-center justify-center text-zinc-600 p-12 text-center">
+                <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mb-4 opacity-20"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>
+                <h3 class="text-zinc-400 font-bold text-lg">Translation Engine Ready</h3>
+                <p class="max-w-xs mt-2 text-sm">Input document text and select target language to begin processing.</p>
+            </div>
+        </main>
+
+        <!-- View: History -->
+        <div id="view-history" class="hidden-view grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+            <!-- Populated via JS -->
+        </div>
+
+        <!-- View: Board -->
+        <div id="view-board" class="hidden-view max-w-4xl mx-auto space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+            <div class="bg-gradient-to-r from-red-600/10 to-transparent border border-red-600/20 rounded-3xl p-8 mb-8 text-center">
+                <h2 class="text-3xl font-bold text-zinc-100">National Service Board</h2>
+                <p class="text-zinc-400 mt-2">Publicly shared municipal notices for community awareness.</p>
+            </div>
+            <div id="boardContainer" class="space-y-6"></div>
+        </div>
+    </div>
+
+    <!-- Firebase & Logic Script -->
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
+        import { getFirestore, collection, addDoc, onSnapshot, query, doc, deleteDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+
+        // --- Config ---
+        const firebaseConfig = JSON.parse(window.__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const appId = typeof window.__app_id !== 'undefined' ? window.__app_id : 'ubuntu-translate-pro';
+        const apiKey = "";
+
+        const LANGUAGES = ['English', 'isiZulu', 'isiXhosa', 'Afrikaans', 'Sepedi', 'Setswana', 'Sesotho', 'Xitsonga', 'siSwati', 'Tshivenda', 'isiNdebele'];
+        const SAMPLES = {
+            witness: "I saw two men enter the building at about 7pm. One wore a black jacket and the other carried a red backpack. They left in a white car heading toward the main road.",
+            govt: "Please complete all required sections of this form. Attach a certified copy of your identity document and proof of residence before submission.",
+            complaint: "There has been no water in our area since yesterday afternoon. Elderly residents and children are affected. Please treat this as urgent.",
+            notice: "Electricity supply will be interrupted on Friday from 09:00 to 14:00 for essential maintenance. We apologise for the inconvenience."
+        };
+
+        // --- State ---
+        let user = null;
+        let currentDocType = 'witness';
+        let currentOutput = null;
+
+        // --- Initialization ---
+        window.onload = async () => {
+            const sourceSelect = document.getElementById('sourceLang');
+            const targetSelect = document.getElementById('targetLang');
+            LANGUAGES.forEach(l => {
+                sourceSelect.add(new Option(l, l));
+                targetSelect.add(new Option(l, l));
+            });
+            sourceSelect.value = 'English';
+            targetSelect.value = 'isiZulu';
+
+            // Initial Auth - Strict Pattern
+            try {
+                if (typeof window.__initial_auth_token !== 'undefined' && window.__initial_auth_token) {
+                    await signInWithCustomToken(auth, window.__initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+            } catch (err) {
+                console.error("Authentication failed:", err);
+            }
+        };
+
+        onAuthStateChanged(auth, (u) => {
+            user = u;
+            if (user) {
+                initFirestoreListeners();
+            }
+        });
+
+        // --- Navigation ---
+        window.switchView = (view) => {
+            const views = ['translator', 'history', 'board'];
+            views.forEach(v => {
+                document.getElementById(`view-${v}`).classList.add('hidden-view');
+                document.getElementById(`nav-${v}`).classList.remove('tab-active');
+                document.getElementById(`nav-${v}`).classList.add('text-zinc-500');
+            });
+            document.getElementById(`view-${view}`).classList.remove('hidden-view');
+            document.getElementById(`nav-${view}`).classList.add('tab-active');
+            document.getElementById(`nav-${view}`).classList.remove('text-zinc-500');
+        };
+
+        window.setDocType = (type) => {
+            currentDocType = type;
+            const tabs = document.getElementById('docTypeTabs').children;
+            const map = { witness: 0, govt: 1, complaint: 2, notice: 3 };
+            Array.from(tabs).forEach((t, i) => {
+                if (i === map[type]) {
+                    t.className = "bg-red-600 text-white px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap";
+                } else {
+                    t.className = "bg-zinc-800 text-zinc-400 px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap hover:bg-zinc-700";
+                }
+            });
+            document.getElementById('shareBtn').classList.toggle('hidden-view', type !== 'notice');
+        };
+
+        window.swapLangs = () => {
+            const s = document.getElementById('sourceLang');
+            const t = document.getElementById('targetLang');
+            const temp = s.value;
+            s.value = t.value;
+            t.value = temp;
+        };
+
+        window.loadSample = () => {
+            document.getElementById('inputText').value = SAMPLES[currentDocType];
+        };
+
+        // --- Core AI Logic ---
+        async function callGemini(prompt) {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+            const payload = {
+                contents: [{ parts: [{ text: prompt }] }],
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "OBJECT",
+                        properties: {
+                            result: { type: "STRING" },
+                            summary: { type: "STRING" },
+                            flags: { type: "ARRAY", items: { type: "STRING" } }
+                        }
+                    }
+                }
+            };
+
+            let delay = 1000;
+            for (let i = 0; i < 5; i++) {
+                try {
+                    const res = await fetch(url, { method: 'POST', body: JSON.stringify(payload) });
+                    if (!res.ok) throw new Error('API Fail');
+                    const data = await res.json();
+                    return JSON.parse(data.candidates[0].content.parts[0].text);
+                } catch (e) {
+                    if (i === 4) throw e;
+                    await new Promise(r => setTimeout(r, delay));
+                    delay *= 2;
+                }
+            }
+        }
+
+        window.processTranslation = async () => {
+            const input = document.getElementById('inputText').value;
+            if (!input.trim()) return;
+            
+            const btn = document.getElementById('processBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<div class="loader"></div> Processing...';
+
+            const source = document.getElementById('sourceLang').value;
+            const target = document.getElementById('targetLang').value;
+
+            try {
+                const prompt = `Translate this [${currentDocType}] from ${source} to ${target}. Context: South African public service. Also provide an English summary and 2-3 risk flags. Text: "${input}"`;
+                const data = await callGemini(prompt);
+                
+                currentOutput = data;
+                document.getElementById('translatedText').innerText = `"${data.result}"`;
+                document.getElementById('summaryText').innerText = data.summary;
+                document.getElementById('outputTargetLang').innerText = `${target} Translation`;
+                
+                const flags = document.getElementById('flagList');
+                flags.innerHTML = '';
+                data.flags.forEach(f => {
+                    const span = document.createElement('span');
+                    span.className = "flex items-center gap-1.5 px-3 py-1.5 bg-amber-500/10 border border-amber-500/20 text-amber-500 rounded-full text-[10px] font-bold uppercase tracking-wider";
+                    span.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m12 14 4-4"/><path d="m3.34 19 8.66-15 8.66 15H3.34Z"/><path d="M12 9h.01"/></svg> ${f}`;
+                    flags.appendChild(span);
+                });
+
+                document.getElementById('emptyOutput').classList.add('hidden-view');
+                document.getElementById('outputContainer').classList.remove('hidden-view');
+            } catch (e) {
+                console.error(e);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = 'Process AI';
+            }
+        };
+
+        // --- Data Operations ---
+        window.saveToVault = async () => {
+            if (!user || !currentOutput) return;
+            const docData = {
+                docType: currentDocType,
+                sourceLang: document.getElementById('sourceLang').value,
+                targetLang: document.getElementById('targetLang').value,
+                input: document.getElementById('inputText').value,
+                translation: currentOutput.result,
+                summary: currentOutput.summary,
+                createdAt: serverTimestamp(),
+                userId: user.uid
+            };
+            try {
+                await addDoc(collection(db, 'artifacts', appId, 'users', user.uid, 'translations'), docData);
+                switchView('history');
+            } catch (err) {
+                console.error("Save error:", err);
+            }
+        };
+
+        window.shareToBoard = async () => {
+            if (!user || !currentOutput) return;
+            const docData = {
+                targetLang: document.getElementById('targetLang').value,
+                input: document.getElementById('inputText').value,
+                translation: currentOutput.result,
+                createdAt: serverTimestamp(),
+                userId: user.uid
+            };
+            try {
+                await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'notices'), docData);
+                switchView('board');
+            } catch (err) {
+                console.error("Share error:", err);
+            }
+        };
+
+        window.deleteEntry = async (id, col) => {
+            if (!user) return;
+            const path = col === 'public' 
+                ? ['artifacts', appId, 'public', 'data', 'notices']
+                : ['artifacts', appId, 'users', user.uid, 'translations'];
+            try {
+                await deleteDoc(doc(db, ...path, id));
+            } catch (err) {
+                console.error("Delete error:", err);
+            }
+        };
+
+        // --- Listeners ---
+        function initFirestoreListeners() {
+            if (!user) return;
+
+            // Private Vault
+            const qPrivate = query(collection(db, 'artifacts', appId, 'users', user.uid, 'translations'));
+            onSnapshot(qPrivate, (snap) => {
+                const list = document.getElementById('view-history');
+                list.innerHTML = '';
+                snap.forEach(d => {
+                    const item = d.data();
+                    const card = document.createElement('div');
+                    card.className = "group bg-zinc-900 border border-zinc-800 rounded-3xl p-6 hover:border-red-900/30 transition-all flex flex-col";
+                    card.innerHTML = `
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="bg-zinc-800 p-2.5 rounded-xl text-zinc-400">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                            </div>
+                            <button onclick="deleteEntry('${d.id}', 'private')" class="p-2 text-zinc-600 hover:text-red-500 transition-colors">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                            </button>
+                        </div>
+                        <div class="text-[10px] font-bold text-zinc-500 uppercase tracking-widest mb-1">${item.docType}</div>
+                        <h4 class="text-zinc-200 font-bold mb-3 line-clamp-2">${item.summary}</h4>
+                        <div class="mt-auto pt-4 border-t border-zinc-800 flex justify-between items-center text-[10px]">
+                            <span class="text-zinc-500">${item.sourceLang} → ${item.targetLang}</span>
+                        </div>
+                    `;
+                    list.appendChild(card);
+                });
+            }, (err) => {
+                console.error("Private Vault Listener Error:", err);
+            });
+
+            // Public Board
+            const qPublic = query(collection(db, 'artifacts', appId, 'public', 'data', 'notices'));
+            onSnapshot(qPublic, (snap) => {
+                const list = document.getElementById('boardContainer');
+                list.innerHTML = '';
+                snap.forEach(d => {
+                    const item = d.data();
+                    const card = document.createElement('div');
+                    card.className = "bg-zinc-900 border border-zinc-800 rounded-3xl p-8 shadow-xl relative group";
+                    card.innerHTML = `
+                        <div class="flex flex-wrap gap-2 mb-6">
+                            <span class="px-3 py-1 bg-zinc-800 text-zinc-300 rounded-full text-[10px] font-bold uppercase tracking-wider">${item.targetLang}</span>
+                        </div>
+                        <div class="grid md:grid-cols-2 gap-8">
+                            <div><p class="text-xl text-zinc-100 font-serif leading-relaxed italic">"${item.translation}"</p></div>
+                            <div class="space-y-4">
+                                <div class="bg-zinc-950 p-4 rounded-2xl border border-zinc-800">
+                                    <div class="text-[10px] font-bold text-zinc-500 uppercase tracking-widest mb-2">Original Context</div>
+                                    <p class="text-xs text-zinc-400 line-clamp-3">"${item.input}"</p>
+                                </div>
+                                <div class="flex justify-between items-center text-zinc-500 text-[10px] mt-4">
+                                    <span>ID: ${item.userId?.substring(0, 8)}...</span>
+                                    ${user?.uid === item.userId ? `<button onclick="deleteEntry('${d.id}', 'public')" class="text-red-900 hover:text-red-500 font-bold uppercase">Remove</button>` : ''}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    list.appendChild(card);
+                });
+            }, (err) => {
+                console.error("Public Board Listener Error:", err);
+            });
+        }
+    </script>
+</body>
+</html>
